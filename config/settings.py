@@ -79,23 +79,13 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.postgresql_psycopg2',
-#         'NAME': "lms_db",
-#         'USER': "lms_admin",
-#         'PASSWORD': 'root',
+#         'NAME': "",
+#         'USER': "",
+#         'PASSWORD': '',
 #         'HOST': '127.0.0.1',
-#         'PORT': '5432',
+#         'PORT': '',  
 #     }
 # }
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql_psycopg2',
-        'NAME': "univercity_db",
-        'USER': "univercity_admin",
-        'PASSWORD': 'root',
-        'HOST': '127.0.0.1',
-        'PORT': '5432',
-    }
-}
 # DATABASES = {
 #     'default': {
 #         'ENGINE': 'django.db.backends.sqlite3',

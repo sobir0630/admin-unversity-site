@@ -45,7 +45,15 @@
 
                                 <button class="au-btn au-btn--block au-btn--green m-b-20" type="submit">sign in</button>
                             </form>
-
+                            {% for message in messages %}
+                            <div>
+                                {% if message.tags == "error" %}
+                                    <p style="color:red">{{ message }}</p>
+                                {% else %}
+                                    <p style="color:green">{{ message }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>

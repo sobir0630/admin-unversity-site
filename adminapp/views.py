@@ -2,6 +2,7 @@ from django.shortcuts import render,redirect
 from .models import *
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 from .forms import *
 from . import services
 
@@ -22,6 +23,10 @@ def login_page(request):
         if user is not None:
             login(request, user)
             return redirect("home_page")
+            messages.success(request, 'You have successfully logged in.')
+        else:
+            messages.error(request, 'Invalid username or password.')
+
 
     return render(request, 'login.html')
 
@@ -51,6 +56,15 @@ def faculty_create(request):
     form = FacultyForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+
+        actions = request.session.get('actions', [])
+        actions += [f"you created fakulty: {request.POST.get('name')}"]
+        request.session['actions'] = actions
+
+        faculty_count = request.session.get('faculty_count', 0)
+        faculty_count += 1
+        request.session["faculty_count"] = faculty_count
+        
         return redirect('faculty_list')
     ctx = {
         "model":model,
@@ -64,6 +78,10 @@ def faculty_edit(request,pk):
     form = FacultyForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        actions = request.session.get('actions', [])
+        actions += [f"you updated fakulty: {request.POST.get('name')}"]
+        request.session['actions'] = actions
         return redirect('faculty_list')
     ctx = {
         "model":model,
@@ -75,6 +93,10 @@ def faculty_edit(request,pk):
 def faculty_delete(request,pk):
     model = Faculty.objects.get(pk=pk)
     model.delete()
+    
+    actions = request.session.get('actions', [])
+    actions += [f"you deleted fakulty: {request.POST.get('name')}"]
+    request.session['actions'] = actions
     return redirect('faculty_list')
 
 @login_required_decorator
@@ -99,7 +121,7 @@ def kafedra_create(request):
         request.session["actions"] = actions
 
         kafedra_count = request.session.get('kafedra_count', 0)
-        kafedra_count +=1
+        kafedra_count += 1
         request.session["kafedra_count"] = kafedra_count
 
         return redirect('kafedra_list')
@@ -150,6 +172,15 @@ def subject_create(request):
     form = SubjectForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        actions = request.session.get('actions',[])
+        actions += [f"You created subject: {request.POST.get('name')}"]
+        request.session["actions"] = actions
+
+        subject_count = request.session.get('subject_count', 0)
+        subject_count += [f"You added subject: {request.POST.get('name')}"]
+        request.session["subject_count"] = subject_count
+        
         return redirect('subject_list')
     ctx = {
         "model":model,
@@ -163,6 +194,14 @@ def subject_edit(request,pk):
     form = SubjectForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+
+        actions = request.session.get('actions', [])
+        actions += [f"You edited subject: {request.POST.get('name')}"]
+        request.session["actions"] = actions
+
+        subject_count = request.session.get('subject_count', 0)
+        subject_count += [f"You edited subject: {request.POST.get('name')}"]
+        request.session["subject_count"] = subject_count
         return redirect('subject_list')
     ctx = {
         "model":model,
@@ -174,6 +213,10 @@ def subject_edit(request,pk):
 def subject_delete(request,pk):
     model = Subject.objects.get(pk=pk)
     model.delete()
+    
+    subject_count = request.session.get('subject_count', 0)
+    subject_count += [f"You deleted subject: {request.POST.get('name')}"]
+    request.session["subject_count"] = subject_count
     return redirect('subject_list')
 
 @login_required_decorator
@@ -191,11 +234,16 @@ def teacher_create(request):
     form = TeacherForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
         actions = request.session.get('actions',[])
         actions += [f"You added teacher: {request.POST.get('first_name')}"]
         request.session["actions"] = actions
-
+        
+        teacher_count = request.session.get('teacher_count', 0)
+        teacher_count += [f"You added teacher: {request.POST.get('first_name')}"]
+        request.session["teacher_count"] = teacher_count
         return redirect('teacher_list')
+    
     ctx = {
         "model":model,
         "form":form
@@ -208,7 +256,12 @@ def teacher_edit(request,pk):
     form = TeacherForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        teacher_count = request.session.get('teacher_count', 0)
+        teacher_count += [f"You edited teacher: {request.POST.get('first_name')}"]
+        request.session["teacher_count"] = teacher_count
         return redirect('teacher_list')
+    
     ctx = {
         "model":model,
         "form":form
@@ -219,6 +272,10 @@ def teacher_edit(request,pk):
 def teacher_delete(request,pk):
     model = Teacher.objects.get(pk=pk)
     model.delete()
+    
+    teacher_count = request.session.get('teacher_count', 0)
+    teacher_count += [f"You deleted teacher: {request.POST.get('first_name')}"]
+    request.session["teacher_count"] = teacher_count
     return redirect('teacher_list')
 
 @login_required_decorator
@@ -236,6 +293,14 @@ def group_create(request):
     form = GroupForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        actions = request.session.get('actions',[])
+        actions += [f"You created group: {request.POST.get('name')}"]
+        request.session["actions"] = actions
+        
+        group_count = request.session.get('group_count', 0)
+        group_count += 1
+        request.session["group_count"] = group_count
         return redirect('group_list')
     ctx = {
         "model":model,
@@ -249,6 +314,10 @@ def group_edit(request,pk):
     form = GroupForm(request.POST or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        group_count = request.session.get('group_count', 0)
+        group_count += [f"You edited group: {request.POST.get('name')}"]
+        request.session["group_count"] = group_count
         return redirect('group_list')
     ctx = {
         "model":model,
@@ -259,7 +328,12 @@ def group_edit(request,pk):
 @login_required_decorator
 def group_delete(request,pk):
     model = Group.objects.get(pk=pk)
+    group_name = model.name
     model.delete()
+    
+    group_count = request.session.get('group_count', [])
+    group_count.append(f"You deleted group: {request.POST.get(group_name)}")
+    request.session["group_count"] = group_count
     return redirect('group_list')
 
 @login_required_decorator
@@ -277,6 +351,14 @@ def student_create(request):
     form = StudentForm(request.POST or None, request.FILES or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+        
+        actions = request.session.get('actions', [])
+        actions += [f"You added student: {request.POST.get('name')}"]
+        request.session["actions"] = actions
+        
+        student_count = request.session.get('student_count', 0)
+        student_count += 1
+        request.session["student_count"] = student_count
         return redirect('student_list')
     ctx = {
         "model":model,
@@ -290,6 +372,14 @@ def student_edit(request,pk):
     form = StudentForm(request.POST or None,request.FILES or None, instance=model)
     if request.POST and form.is_valid():
         form.save()
+
+        actions = request.session.get('actions', [])
+        actions += [f"You edited student: {request.POST.get('name')}"]
+        request.session["actions"] = actions
+
+        student_count = request.session.get('student_count', 0)
+        student_count += [f"You edited student: {request.POST.get('name')}"]
+        request.session["student_count"] = student_count
         return redirect('student_list')
     ctx = {
         "model":model,
